@@ -126,7 +126,15 @@ def fire_weapon(attacker, target_x, target_y, weapon_index, battlefield):
 # yunus
 def is_eliminated(robot, battlefield):
     """Return True if the robot has zero health or is outside the battlefield."""
-    pass
+    # A robot with no health left is destroyed
+    if robot["CurrentHealth"] <= 0:
+        return True
+
+    # A robot that left the battlefield is lost
+    if not is_inside_battlefield(robot["CurrentX"], robot["CurrentY"], battlefield):
+        return True
+
+    return False
 
 
 # eren
