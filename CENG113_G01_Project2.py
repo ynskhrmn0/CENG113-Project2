@@ -76,7 +76,15 @@ def calculate_distance(x1, y1, x2, y2):
 # yunus
 def is_inside_battlefield(x, y, battlefield):
     """Return True if (x, y) lies inside the battlefield."""
-    pass
+    # Valid X values are 0 .. Width - 1
+    if x < 0 or x >= battlefield["Width"]:
+        return False
+
+    # Valid Y values are 0 .. Height - 1
+    if y < 0 or y >= battlefield["Height"]:
+        return False
+
+    return True
 
 
 # eren
