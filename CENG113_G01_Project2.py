@@ -146,7 +146,14 @@ def get_active_robots(battlefield):
 # yunus
 def get_hostile_robots(robot, battlefield):
     """Return the active robots that belong to a different team."""
-    pass
+    hostile_robots = []
+
+    # Keep every active robot whose team differs from this robot's team
+    for other_robot in get_active_robots(battlefield):
+        if other_robot["Team"] != robot["Team"]:
+            hostile_robots.append(other_robot)
+
+    return hostile_robots
 
 
 # =============================================================================
