@@ -64,7 +64,13 @@ def create_robot(name, team, controller, x, y, weapons):
 # yunus
 def calculate_distance(x1, y1, x2, y2):
     """Return the Euclidean distance between two positions."""
-    pass
+    # Difference between the two positions on each axis
+    difference_x = x2 - x1
+    difference_y = y2 - y1
+
+    # Square root with ** 0.5 because the math module is not allowed
+    distance = (difference_x ** 2 + difference_y ** 2) ** 0.5
+    return distance
 
 
 # yunus
