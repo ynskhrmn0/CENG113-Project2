@@ -8,25 +8,25 @@ Oyuncunun kontrol ettiği bir robotun, 20×20'lik bir savaş alanında iki yapay
 python CENG113_G01_Project2.py
 ```
 
-Şu anki durum: dosya sadece **iskelet**. Her fonksiyonda bir docstring ve `pass` var. Kodu biz yazıyoruz. Docstring'ler her fonksiyonun ne yapması gerektiğini adım adım anlatıyor.
+Şu anki durum: dosya sadece **iskelet**. Her fonksiyonda tek satırlık bir açıklama ve `pass` var. Kodu biz yazıyoruz; ayrıntılı kurallar ödev PDF'inde.
 
 ## Görev dağılımı
 
 | # | Fonksiyon | Sorumlu |
 |---|---|---|
-| 1 | `create_battlefield(width, height)` | Çağan |
+| 1 | `create_battlefield(width, height)` | Çınar |
 | 2 | `create_robot(name, team, controller, x, y, weapons)` | Almina |
 | 3 | `calculate_distance(x1, y1, x2, y2)` | Yunus |
 | 4 | `move_robot(robot, new_x, new_y, battlefield)` | Eren |
-| 5 | `take_damage(robot, damage)` | Çağan |
+| 5 | `take_damage(robot, damage)` | Çınar |
 | 6 | `fire_weapon(attacker, target_x, target_y, weapon_index, battlefield)` | Almina |
 | 7 | `is_eliminated(robot, battlefield)` | Yunus |
 | 8 | `get_active_robots(battlefield)` | Eren |
-| 9 | `print_battlefield(battlefield)` | Çağan |
+| 9 | `print_battlefield(battlefield)` | Çınar |
 | 10 | `player_turn(robot, battlefield)` | Almina |
 | 11 | `ai_turn(robot, battlefield)` | Yunus |
 | 12 | `check_game_status(battlefield, player_robot)` | Eren |
-| 13 | `run_simulation()` | Çağan |
+| 13 | `run_simulation()` | Çınar |
 | H | `is_inside_battlefield(x, y, battlefield)` | Yunus |
 | H | `get_robot_at(x, y, battlefield)` | Eren |
 | H | `get_hostile_robots(robot, battlefield)` | Yunus |
@@ -36,7 +36,7 @@ python CENG113_G01_Project2.py
 
 H = yardımcı fonksiyon (ödevde zorunlu değil, iş yükünü dengelemek için eklendi).
 
-Her fonksiyonun `def` satırının hemen üstünde sorumlunun etiketi var (`# cagan`, `# almina`, `# yunus`, `# eren`). Kendi fonksiyonlarını bulmak için:
+Her fonksiyonun `def` satırının hemen üstünde sorumlunun etiketi var (`# cinar`, `# almina`, `# yunus`, `# eren`). Kendi fonksiyonlarını bulmak için:
 
 ```bash
 grep -n -A1 "# yunus" CENG113_G01_Project2.py
@@ -62,13 +62,13 @@ grep -n -A1 "# yunus" CENG113_G01_Project2.py
 | `get_active_robots` (Eren) | `is_eliminated` (Yunus) |
 | `get_hostile_robots` (Yunus) | `get_active_robots` (Eren) |
 | `move_robot` (Eren) | `calculate_distance` (Yunus), `get_robot_at` (Eren) |
-| `fire_weapon` (Almina) | `is_inside_battlefield`, `calculate_distance` (Yunus), `get_robot_at` (Eren), `take_damage` (Çağan) |
+| `fire_weapon` (Almina) | `is_inside_battlefield`, `calculate_distance` (Yunus), `get_robot_at` (Eren), `take_damage` (Çınar) |
 | `check_game_status` (Eren) | `is_eliminated` (Yunus), `get_active_robots` (Eren) |
 | `select_player_weapons` (Eren) | `get_int_input` (Almina) |
 | `player_turn` (Almina) | `get_int_input`, `fire_weapon` (Almina), `move_robot` (Eren) |
 | `ai_turn` (Yunus) | `get_hostile_robots`, `calculate_distance` (Yunus), `fire_weapon` (Almina), `move_robot` (Eren) |
-| `print_battlefield` (Çağan) | `is_eliminated` (Yunus) |
-| `run_simulation` (Çağan) | hepsi |
+| `print_battlefield` (Çınar) | `is_eliminated` (Yunus) |
+| `run_simulation` (Çınar) | hepsi |
 
 Önerilen yazma sırası (bağımlılığı az olanlar önce):
 
@@ -90,7 +90,7 @@ Gövdeler şu an `pass` olduğu için çoğu kontrol **FAIL** verir. Bu beklenen
 
 ## Çalışma akışı
 
-1. Herkes kendi branch'inde çalışır: `cagan`, `almina`, `yunus`, `eren`.
+1. Herkes kendi branch'inde çalışır: `cinar`, `almina`, `yunus`, `eren`.
    ```bash
    git checkout yunus
    git pull origin main
@@ -116,7 +116,7 @@ Ya da GitHub'da: Settings → Collaborators → Add people.
 ## Teslimden önce
 
 - [ ] Dosyanın başındaki öğrenci numaralarını doldur.
-- [ ] `# cagan` gibi görev etiketlerini kaldırıp kaldırmamaya karar ver.
+- [ ] `# cinar` gibi görev etiketlerini kaldırıp kaldırmamaya karar ver.
 - [ ] Yorumların yeterli ve açık olduğunu kontrol et.
 - [ ] Herkes **programın tamamını** anlatabiliyor mu? (ödev şartı)
 - [ ] Project Guide ve AI Use Policy dosyalarını tekrar oku.
