@@ -64,13 +64,27 @@ def create_robot(name, team, controller, x, y, weapons):
 # yunus
 def calculate_distance(x1, y1, x2, y2):
     """Return the Euclidean distance between two positions."""
-    pass
+    # Difference between the two positions on each axis
+    difference_x = x2 - x1
+    difference_y = y2 - y1
+
+    # Square root with ** 0.5 because the math module is not allowed
+    distance = (difference_x ** 2 + difference_y ** 2) ** 0.5
+    return distance
 
 
 # yunus
 def is_inside_battlefield(x, y, battlefield):
     """Return True if (x, y) lies inside the battlefield."""
-    pass
+    # Valid X values are 0 .. Width - 1
+    if x < 0 or x >= battlefield["Width"]:
+        return False
+
+    # Valid Y values are 0 .. Height - 1
+    if y < 0 or y >= battlefield["Height"]:
+        return False
+
+    return True
 
 
 # eren
@@ -112,7 +126,15 @@ def fire_weapon(attacker, target_x, target_y, weapon_index, battlefield):
 # yunus
 def is_eliminated(robot, battlefield):
     """Return True if the robot has zero health or is outside the battlefield."""
-    pass
+    # A robot with no health left is destroyed
+    if robot["CurrentHealth"] <= 0:
+        return True
+
+    # A robot that left the battlefield is lost
+    if not is_inside_battlefield(robot["CurrentX"], robot["CurrentY"], battlefield):
+        return True
+
+    return False
 
 
 # eren
@@ -124,7 +146,14 @@ def get_active_robots(battlefield):
 # yunus
 def get_hostile_robots(robot, battlefield):
     """Return the active robots that belong to a different team."""
-    pass
+    hostile_robots = []
+
+    # Keep every active robot whose team differs from this robot's team
+    for other_robot in get_active_robots(battlefield):
+        if other_robot["Team"] != robot["Team"]:
+            hostile_robots.append(other_robot)
+
+    return hostile_robots
 
 
 # =============================================================================
@@ -172,7 +201,78 @@ def player_turn(robot, battlefield):
 # yunus
 def ai_turn(robot, battlefield):
     """Handle one turn of an AI robot: fire if an enemy is in range, else step closer."""
-    pass
+    robot_x = robot["CurrentX"]
+    robot_y = robot["CurrentY"]
+
+    # 1. Find the active enemies; with no enemies there is nothing to do
+    hostile_robots = get_hostile_robots(robot, battlefield)
+    if len(hostile_robots) == 0:
+        print(robot["Name"] + " has no enemies left and skips its turn.")
+        return
+
+    # 2. For each weapon, collect the enemies inside its range
+    targets_per_weapon = []
+    usable_weapon_indexes = []
+    for weapon_index in range(len(robot["Weapons"])):
+        weapon = robot["Weapons"][weapon_index]
+        targets_in_range = []
+        for enemy in hostile_robots:
+            distance = calculate_distance(robot_x, robot_y, enemy["CurrentX"], enemy["CurrentY"])
+            if distance <= weapon["Range"]:
+                targets_in_range.append(enemy)
+        targets_per_weapon.append(targets_in_range)
+        if len(targets_in_range) > 0:
+            usable_weapon_indexes.append(weapon_index)
+
+    # 3. If a weapon can reach an enemy: pick a random usable weapon,
+    #    then a random enemy in that weapon's range, and fire at it
+    if len(usable_weapon_indexes) > 0:
+        weapon_index = random.choice(usable_weapon_indexes)
+        target = random.choice(targets_per_weapon[weapon_index])
+        weapon_name = robot["Weapons"][weapon_index]["Name"]
+        result = fire_weapon(robot, target["CurrentX"], target["CurrentY"], weapon_index, battlefield)
+        print(robot["Name"] + " fires " + weapon_name + " at " + target["Name"]
+              + " (" + str(target["CurrentX"]) + ", " + str(target["CurrentY"]) + "): " + result)
+        return
+
+    # 4. No enemy in range: find the nearest enemy
+    nearest_enemy = hostile_robots[0]
+    nearest_distance = calculate_distance(robot_x, robot_y, nearest_enemy["CurrentX"], nearest_enemy["CurrentY"])
+    for enemy in hostile_robots:
+        distance = calculate_distance(robot_x, robot_y, enemy["CurrentX"], enemy["CurrentY"])
+        if distance < nearest_distance:
+            nearest_enemy = enemy
+            nearest_distance = distance
+
+    # Step one cell towards it: X and Y each change by -1, 0 or +1
+    step_x = 0
+    if nearest_enemy["CurrentX"] > robot_x:
+        step_x = 1
+    elif nearest_enemy["CurrentX"] < robot_x:
+        step_x = -1
+
+    step_y = 0
+    if nearest_enemy["CurrentY"] > robot_y:
+        step_y = 1
+    elif nearest_enemy["CurrentY"] < robot_y:
+        step_y = -1
+
+    new_x = robot_x + step_x
+    new_y = robot_y + step_y
+
+    # 5. Skip the turn if the destination is outside the battlefield or occupied
+    if not is_inside_battlefield(new_x, new_y, battlefield):
+        print(robot["Name"] + " cannot move outside the battlefield and skips its turn.")
+        return
+    if get_robot_at(new_x, new_y, battlefield) is not None:
+        print(robot["Name"] + " finds (" + str(new_x) + ", " + str(new_y) + ") occupied and skips its turn.")
+        return
+
+    # Try the move; skip the turn if move_robot rejects it
+    if move_robot(robot, new_x, new_y, battlefield):
+        print(robot["Name"] + " moves to (" + str(new_x) + ", " + str(new_y) + ").")
+    else:
+        print(robot["Name"] + " could not move and skips its turn.")
 
 
 # eren
