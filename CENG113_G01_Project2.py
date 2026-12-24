@@ -41,12 +41,12 @@ PLAYER_TEAM = 1             # Team identifier of the player's robot
 AI_TEAM = 2                 # Team identifier of the AI robots
 
 # Defining Common Arsenal
-HEAVY_ROTARY_CANNON = {"Name": "Heavy Rotary Canon",
+HEAVY_ROTARY_CANNON = {"Name": "Heavy Rotary Cannon",
                        "Damage": 100,
                        "Range": 12,
                        "HitProbability": 0.85}
 
-PLASMA_CANNON = {"Name": "Plasma Canon",
+PLASMA_CANNON = {"Name": "Plasma Cannon",
                  "Damage": 250,
                  "Range": 17,
                  "HitProbability": 0.65}
@@ -147,7 +147,6 @@ def take_damage(robot, damage):
     
         max_armor = robot["MaxArmor"]
         current_armor = robot["CurrentArmor"]
-        max_health = robot["MaxHealth"]
         current_health = robot["CurrentHealth"]
         
         # Degrading Armor
@@ -162,8 +161,8 @@ def take_damage(robot, damage):
         if new_health < 0:
             new_health = 0
     
-            robot["CurrentArmor"] = new_armor
-            robot["CurrentHealh"] = new_health
+        robot["CurrentArmor"] = new_armor
+        robot["CurrentHealh"] = new_health
 
 
 # almina
