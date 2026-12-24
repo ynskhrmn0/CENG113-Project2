@@ -40,26 +40,6 @@ INITIAL_SPEED = 2           # Maximum movement distance per turn
 PLAYER_TEAM = 1             # Team identifier of the player's robot
 AI_TEAM = 2                 # Team identifier of the AI robots
 
-# Defining Common Arsenal
-HEAVY_ROTARY_CANNON = {"Name": "Heavy Rotary Cannon",
-                       "Damage": 100,
-                       "Range": 12,
-                       "HitProbability": 0.85}
-
-PLASMA_CANNON = {"Name": "Plasma Cannon",
-                 "Damage": 250,
-                 "Range": 17,
-                 "HitProbability": 0.65}
-
-THERMAL_PROJECTOR = {"Name": "Thermal Projector",
-                     "Damage": 300,
-                     "Range": 6,
-                     "HitProbability": 0.70}
-
-LONG_RANGE_LASER = {"Name": "Long-Range Laser",
-                    "Damage": 200,
-                    "Range": 24,
-                    "HitProbability": 0.55}
 
 
 # =============================================================================
@@ -162,7 +142,7 @@ def take_damage(robot, damage):
             new_health = 0
     
         robot["CurrentArmor"] = new_armor
-        robot["CurrentHealh"] = new_health
+        robot["CurrentHealth"] = new_health
 
 
 # almina
@@ -336,6 +316,28 @@ def check_game_status(battlefield, player_robot):
 # cinar
 def run_simulation():
     """Set up the robots and run the battle until it ends."""
+    # Defining Common Arsenal
+    HEAVY_ROTARY_CANNON = {"Name": "Heavy Rotary Cannon",
+                        "Damage": 100,
+                        "Range": 12,
+                        "HitProbability": 0.85}
+
+    PLASMA_CANNON = {"Name": "Plasma Cannon",
+                    "Damage": 250,
+                    "Range": 17,
+                    "HitProbability": 0.65}
+
+    THERMAL_PROJECTOR = {"Name": "Thermal Projector",
+                        "Damage": 300,
+                        "Range": 6,
+                        "HitProbability": 0.70}
+
+    LONG_RANGE_LASER = {"Name": "Long-Range Laser",
+                        "Damage": 200,
+                        "Range": 24,
+                        "HitProbability": 0.55}
+
+    all_weapons = [HEAVY_ROTARY_CANNON, PLASMA_CANNON, THERMAL_PROJECTOR, LONG_RANGE_LASER]
     pass
 
 
