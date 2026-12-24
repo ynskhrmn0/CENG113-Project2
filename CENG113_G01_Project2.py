@@ -4,7 +4,7 @@
 # Group: G01
 #
 # Group members:
-#   Cinar   - Student ID: XXXXXXXXX
+#   Cinar   - Student ID: 340201007
 #   Almina  - Student ID: XXXXXXXXX
 #   Yunus   - Student ID: 330201034
 #   Eren    - Student ID: XXXXXXXXX
@@ -41,6 +41,7 @@ PLAYER_TEAM = 1             # Team identifier of the player's robot
 AI_TEAM = 2                 # Team identifier of the AI robots
 
 
+
 # =============================================================================
 # ===== Battlefield and robot creation =====
 # =============================================================================
@@ -48,7 +49,9 @@ AI_TEAM = 2                 # Team identifier of the AI robots
 # cinar
 def create_battlefield(width, height):
     """Create and return an empty battlefield dictionary."""
-    pass
+    
+    battlefield = {"Width": width, "Height": height, "Robots": [], "CurrentRound": 1}
+    return battlefield
 
 
 # almina
@@ -110,7 +113,36 @@ def move_robot(robot, new_x, new_y, battlefield):
 # cinar
 def take_damage(robot, damage):
     """Apply damage to the robot through shield, armor and hull."""
-    pass
+    
+    # Applying damage to shield
+    if robot["CurrentShield"] > damage:
+        robot["CurrentShield"] -= damage
+        
+    elif robot["CurrentShield"] == damage:
+        robot["CurrentShield"] = 0
+        
+    else: # shield < damage
+        remaining_damage = damage - robot["CurrentShield"]
+        robot["CurrentShield"] = 0
+    
+        max_armor = robot["MaxArmor"]
+        current_armor = robot["CurrentArmor"]
+        current_health = robot["CurrentHealth"]
+        
+        # Degrading Armor
+        mitigation = 0.75 * current_armor / max_armor
+        new_armor = current_armor - (remaining_damage / 2)
+        if new_armor < 0:
+            new_armor = 0
+
+        # Applying damage to hull
+        mitigated_damage = remaining_damage * (1-mitigation)
+        new_health = current_health - mitigated_damage
+        if new_health < 0:
+            new_health = 0
+    
+        robot["CurrentArmor"] = new_armor
+        robot["CurrentHealth"] = new_health
 
 
 # almina
@@ -284,6 +316,28 @@ def check_game_status(battlefield, player_robot):
 # cinar
 def run_simulation():
     """Set up the robots and run the battle until it ends."""
+    # Defining Common Arsenal
+    HEAVY_ROTARY_CANNON = {"Name": "Heavy Rotary Cannon",
+                        "Damage": 100,
+                        "Range": 12,
+                        "HitProbability": 0.85}
+
+    PLASMA_CANNON = {"Name": "Plasma Cannon",
+                    "Damage": 250,
+                    "Range": 17,
+                    "HitProbability": 0.65}
+
+    THERMAL_PROJECTOR = {"Name": "Thermal Projector",
+                        "Damage": 300,
+                        "Range": 6,
+                        "HitProbability": 0.70}
+
+    LONG_RANGE_LASER = {"Name": "Long-Range Laser",
+                        "Damage": 200,
+                        "Range": 24,
+                        "HitProbability": 0.55}
+
+    all_weapons = [HEAVY_ROTARY_CANNON, PLASMA_CANNON, THERMAL_PROJECTOR, LONG_RANGE_LASER]
     pass
 
 
