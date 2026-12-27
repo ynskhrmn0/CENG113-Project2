@@ -194,8 +194,71 @@ def get_hostile_robots(robot, battlefield):
 
 # cinar
 def print_battlefield(battlefield):
-    """Print the round number and the battlefield grid."""
-    pass
+    
+    battlefield_width = battlefield["Width"] # 20
+    battlefield_height = battlefield["Height"] # 20
+    all_robots = battlefield["Robots"] # [robot1, robot2, robot3]  robot = ("Name":, "Team":, "Controller":, "MaxHealth", "CurrentHealth", "MaxArmor", "CurrentArmor", "MaxShield", "CurrentShield", "Speed", "CurrentX", "CurrentY", "Weapeons")
+    round_number = battlefield["CurrentRound"] # integer
+
+    # Get active and eliminated robots in different lists
+    active_robots = [robot for robot in all_robots if robot["CurrentHealth"] > 0]
+    eliminated_robots = [robot for robot in all_robots if robot["CurrentHealth"] <= 0]
+    
+    # Get active player and ai robots in different lists
+    player_robots = [robot for robot in active_robots if robot["Controller"] == "Player"] # alive players
+    ai_robots = [robot for robot in active_robots if robot["Controller"] == "AI"] # alive AIs
+
+    # Getting all player X and Y values in seperate dictionaries
+    player_locations_X = {}
+    player_locations_Y = {}
+    for player in player_robots:
+        player_locations_X[player["Name"]] = player["CurrentX"]
+        player_locations_Y[player["Name"]] = player["CurrentY"]
+
+    # Getting all ai X and Y values in seperate dictionaries
+    ai_locations_X = {}
+    ai_locations_Y = {}
+    for ai in ai_robots:
+        ai_locations_X[ai["Name"]] = ai["CurrentX"]
+        ai_locations_Y[ai["Name"]] = ai["CurrentY"]
+
+    empty_cell = "[ ]"
+    player_cell = "[P]"
+    ai_cell = "[A]"
+    
+    # Creating empty grid
+    grid = [[empty_cell for _ in range(battlefield_width)] for _ in range(battlefield_height)]
+
+    # Placing players in correct coordinates
+    for name,y in player_locations_Y.items():
+        grid[y][player_locations_X[name]] = player_cell
+
+    # Placing ais in correct coordinates 
+    for name,y in ai_locations_Y.items():
+         grid[y][ai_locations_X[name]] = ai_cell
+
+    # Printing round number
+    x = battlefield_width
+    print("=="*(x), "Round", round_number, "=="*(x),)
+    print()
+
+    # Printing the grid with rows labeled
+    y = battlefield_height - 1
+    for row in grid:
+        
+        if y < 10: # If statement is to adjust the allignment depending on the number of characters. Prints Y from high to low
+            print("", y, end=" ")
+        else:
+            print(y, end=" ")
+
+        for cell in row:
+            print(cell, end=" ")   
+        print("\n")
+        y -= 1
+        
+
+
+
 
 
 # =============================================================================
