@@ -5,7 +5,7 @@
 #
 # Group members:
 #   Cinar   - Student ID: 340201007
-#   Almina  - Student ID: XXXXXXXXX
+#   Almina  - Student ID: 340201032
 #   Yunus   - Student ID: 330201034
 #   Eren    - Student ID: XXXXXXXXX
 #
@@ -57,7 +57,21 @@ def create_battlefield(width, height):
 # almina
 def create_robot(name, team, controller, x, y, weapons):
     """Create and return a robot dictionary with the starting statistics."""
-    pass
+
+    robot = {"Name": name,
+             "Team": team,
+             "Controller": controller,
+             "MaxHealth": INITIAL_HEALTH,
+             "CurrentHealth": 1000,
+             "MaxArmor": INITIAL_ARMOR,
+             "CurrentArmor": 500,
+             "MaxShield": INITIAL_SHIELD,
+             "CurrentShield": 300,
+             "Speed": INITIAL_SPEED,
+             "CurrentX": x,
+             "CurrentY": y,
+             "Weapons": weapons}
+    return robot
 
 
 # =============================================================================
@@ -148,7 +162,32 @@ def take_damage(robot, damage):
 # almina
 def fire_weapon(attacker, target_x, target_y, weapon_index, battlefield):
     """Fire a weapon at a coordinate; return HIT, MISS, EMPTY or INVALID."""
-    pass
+    weapons = attacker["Weapons"]
+
+    #Checks if the weapon index is 0 or 1 cuz those r the only valid things and that the game isn't delulu with haha funny number joke
+    if weapon_index < 0 or weapon_index >= len(weapons):
+        return "INVALID"
+    
+    #Verify target coordinatessmefs i cant write kordinat
+    if not is_inside_battlefield(target_x, target_y, battlefield):
+        return "INVALID"
+    weapon = weapons[weapon_index]
+
+    #Check if the robot can shoot target or wahtevre
+    if not calculate_distance(attacker["CurrentX"], attacker["CurrentY"], target_x, target_y) <= weapon["Range"]:
+        return "INVALID"
+    
+    #Check if the attack hits LETS GO GALMBILINGGG
+    if random.random() >= weapon["HitProbability"]:
+        return "MISS"
+    
+    #Identify if active robots r there and if there are then shoot em
+    target_robot = get_robot_at(target_x, target_y, battlefield)
+    if target_robot is None:
+        return "EMPTY"
+    else:
+        take_damage(target_robot, weapon["Damage"])
+        return "HIT"
 
 
 # =============================================================================
@@ -205,7 +244,16 @@ def print_battlefield(battlefield):
 # almina
 def get_int_input(prompt, min_value, max_value):
     """Ask the user until a valid integer in the given range is entered."""
-    pass
+    value = input(prompt)
+    while True:
+        try:
+            value = int(value)
+            if value < min_value or value > max_value:
+                print(f"Please enter an integer between {min_value} and {max_value}.")
+            else:
+                return value
+        except ValueError:
+            print("Please enter a valid integer.")
 
 
 # eren
@@ -227,7 +275,34 @@ def select_ai_weapons(arsenal):
 # almina
 def player_turn(robot, battlefield):
     """Handle one turn of the player's robot: Move, Fire or Skip."""
-    pass
+    #Get the move the player wants to do
+    move = input(f"{robot["Name"]}'s turn.\nChoose a move between three moves; Move (M)/Fire (F)/Skip (S):").strip().upper()
+    #Check if the move is valid or if they punched the keyboard like me on cold days
+    while move not in ["Move", "M", "Fire", "F", "Skip", "S"]:
+        print("Invalid move. Please choose Move (M), Fire (F), or Skip (S).")
+        move = input("Choose a move between three moves; Move (M)/Fire (F)/Skip (S):").strip().upper()
+
+    #Handle the MOVE / M response gotta go fast
+    if move == "MOVE" or move == "M":
+        #Get the coords
+        new_x = get_int_input("Enter the X coordinates to move to (0-19): ", 0, 19)
+        new_y = get_int_input("Enter the Y coordinates to move to (0-19): ", 0, 19)
+        move_robot(robot, new_x, new_y, battlefield)
+
+    #Handle the FIRE / F response gotta go pew pew
+    if move == "FIRE" or move == "F":
+        #Get weapon and coords
+        weapon_index = get_int_input(f"0 - {robot["Weapons"][0]}\n1 - {robot["Weapons"][1]}\nEnter the weapon index to fire:", 0, 1)
+        target_x = get_int_input("Enter the X coordinates to fire at (0-19): ", 0, 19)
+        target_y = get_int_input("Enter the Y coordinates to fire at (0-19): ", 0, 19)
+
+    #Handle the SKIP / S response gotta go sleep
+    if move == "SKIP" or move == "S":
+        print(f"{robot["Name"]} skipped their turn.")
+
+    #Add to the turn counter
+    battlefield["CurrentRound"] += 1
+    return None
 
 
 # yunus
