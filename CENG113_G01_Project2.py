@@ -151,7 +151,17 @@ def is_inside_battlefield(x, y, battlefield):
 # eren
 def get_robot_at(x, y, battlefield):
     """Return the active robot at (x, y), or None if the tile is empty."""
-    pass
+    # Check every robot; eliminated robots no longer occupy their tile
+    for robot in battlefield["Robots"]:
+        if is_eliminated(robot, battlefield):
+            continue
+
+        # First active robot standing on this coordinate is the answer
+        if robot["CurrentX"] == x and robot["CurrentY"] == y:
+            return robot
+
+    # No active robot on this tile
+    return None
 
 
 # =============================================================================
@@ -161,7 +171,24 @@ def get_robot_at(x, y, battlefield):
 # eren
 def move_robot(robot, new_x, new_y, battlefield):
     """Try to move the robot; return True on success, otherwise False."""
-    pass
+    # The destination must lie inside the battlefield
+    if not is_inside_battlefield(new_x, new_y, battlefield):
+        return False
+
+    # The robot cannot travel farther than its Speed in a single turn
+    distance = calculate_distance(robot["CurrentX"], robot["CurrentY"], new_x, new_y)
+    if distance > robot["Speed"]:
+        return False
+
+    # The destination tile must be empty (distance 0, staying in place, is allowed)
+    other_robot = get_robot_at(new_x, new_y, battlefield)
+    if other_robot is not None and other_robot is not robot:
+        return False
+
+    # All checks passed: update the robot's position and report success
+    robot["CurrentX"] = new_x
+    robot["CurrentY"] = new_y
+    return True
 
 
 # =============================================================================
@@ -255,7 +282,13 @@ def is_eliminated(robot, battlefield):
 # eren
 def get_active_robots(battlefield):
     """Return a new list of the robots that are not eliminated."""
-    pass
+    # Build a fresh list so the battlefield's own Robots list stays untouched
+    active_robots = []
+    for robot in battlefield["Robots"]:
+        if not is_eliminated(robot, battlefield):
+            active_robots.append(robot)
+
+    return active_robots
 
 
 # yunus
@@ -351,15 +384,11 @@ def get_int_input(prompt, min_value, max_value):
 
 
 # eren
-def select_player_weapons(arsenal):
-    """Let the player choose two different weapons from the arsenal."""
-    pass
-
-
-# eren
 def select_ai_weapons(arsenal):
     """Randomly choose two different weapons for an AI robot."""
-    pass
+    # random.sample picks two different items, so the AI never gets the same
+    # weapon twice
+    return random.sample(arsenal, 2)
 
 
 # =============================================================================
@@ -479,7 +508,26 @@ def ai_turn(robot, battlefield):
 # eren
 def check_game_status(battlefield, player_robot):
     """Return PLAYER_VICTORY, PLAYER_DEFEAT, DRAW, or None if the battle goes on."""
-    pass
+    # The player's robot being destroyed ends the battle immediately in defeat
+    if is_eliminated(player_robot, battlefield):
+        return "PLAYER_DEFEAT"
+
+    # If no active robot of another team is left, the player has won
+    enemy_alive = False
+    for robot in get_active_robots(battlefield):
+        if robot["Team"] != player_robot["Team"]:
+            enemy_alive = True
+            break
+
+    if not enemy_alive:
+        return "PLAYER_VICTORY"
+
+    # Reaching the round limit without a winner is a draw
+    if battlefield["CurrentRound"] > MAX_ROUNDS:
+        return "DRAW"
+
+    # Both sides are still alive and the round limit is not reached yet
+    return None
 
 
 # cinar
