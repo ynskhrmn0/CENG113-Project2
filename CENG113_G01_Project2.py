@@ -59,10 +59,10 @@ def get_player_weapons(all_weapons):
     """Ask the user to choose 2 weapons and return a list containing exactly two weapon dictionaries"""
 
     # Show the player the weaponry. Constans can be changed for a better aesthetic
-    print(f"{"WEAPON":<28} {"DAMAGE":^8} {"RANGE":^9} {"HIT PROBABILITY":^8}")
+    print(f"{'WEAPON':<28} {'DAMAGE':^8} {'RANGE':^9} {'HIT PROBABILITY':^8}")
     print("=="*32)
     for w in range(len(all_weapons)):
-        print(f"{w+1}. {all_weapons[w]["Name"]:<25} {all_weapons[w]["Damage"]:^8} {all_weapons[w]["Range"]:^8} {all_weapons[w]["HitProbability"]:^8}")
+        print(f"{w+1}. {all_weapons[w]['Name']:<25} {all_weapons[w]['Damage']:^8} {all_weapons[w]['Range']:^8} {all_weapons[w]['HitProbability']:^8}")
         print("--"*32)
 
     # Get player's weapon choices
@@ -80,7 +80,7 @@ def get_player_weapons(all_weapons):
     player_weapon_2 = input("Choose your second weapon (1-4): ")
     while True:
         try:
-            if player_weapon_1 == player_weapon_2:
+            if int(player_weapon_1) == int(player_weapon_2):
                 raise ValueError
             elif 0 < int(player_weapon_2) < 5:
                 break
@@ -244,27 +244,11 @@ def print_battlefield(battlefield):
     all_robots = battlefield["Robots"] # [robot1, robot2, robot3]  robot = ("Name":, "Team":, "Controller":, "MaxHealth", "CurrentHealth", "MaxArmor", "CurrentArmor", "MaxShield", "CurrentShield", "Speed", "CurrentX", "CurrentY", "Weapeons")
     round_number = battlefield["CurrentRound"] # integer
 
-    # Get active and eliminated robots in different lists
-    active_robots = [robot for robot in all_robots if robot["CurrentHealth"] > 0]
-    eliminated_robots = [robot for robot in all_robots if robot["CurrentHealth"] <= 0]
-    
-    # Get active player and ai robots in different lists
-    player_robots = [robot for robot in active_robots if robot["Controller"] == "Player"] # alive players
-    ai_robots = [robot for robot in active_robots if robot["Controller"] == "AI"] # alive AIs
-
-    # Getting all player X and Y values in seperate dictionaries
-    player_locations_X = {}
-    player_locations_Y = {}
-    for player in player_robots:
-        player_locations_X[player["Name"]] = player["CurrentX"]
-        player_locations_Y[player["Name"]] = player["CurrentY"]
-
-    # Getting all ai X and Y values in seperate dictionaries
-    ai_locations_X = {}
-    ai_locations_Y = {}
-    for ai in ai_robots:
-        ai_locations_X[ai["Name"]] = ai["CurrentX"]
-        ai_locations_Y[ai["Name"]] = ai["CurrentY"]
+    # Get active robots
+    active_robots = []
+    for robot in all_robots:
+        if not is_eliminated(robot, battlefield):
+            active_robots.append(robot)
 
     empty_cell = "[ ]"
     player_cell = "[P]"
@@ -273,13 +257,16 @@ def print_battlefield(battlefield):
     # Creating empty grid
     grid = [[empty_cell for _ in range(battlefield_width)] for _ in range(battlefield_height)]
 
-    # Placing players in correct coordinates
-    for name,y in player_locations_Y.items():
-        grid[y][player_locations_X[name]] = player_cell
-
-    # Placing ais in correct coordinates 
-    for name,y in ai_locations_Y.items():
-         grid[y][ai_locations_X[name]] = ai_cell
+    # Placing robots on the grid
+    for robot in active_robots:
+        y_coordinate = robot["CurrentY"]
+        x_coordinate = robot["CurrentX"]
+        
+        if robot["Controller"] == "Player":
+            grid[battlefield_height - 1 - y_coordinate][x_coordinate] = player_cell
+        
+        if robot["Controller"] == "AI":
+            grid[battlefield_height - 1 - y_coordinate][x_coordinate] = ai_cell
 
     # Printing round number
     x = battlefield_width
