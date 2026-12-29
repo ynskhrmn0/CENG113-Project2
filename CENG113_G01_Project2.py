@@ -267,7 +267,7 @@ def print_battlefield(battlefield):
 
     # Printing round number
     x = battlefield_width
-    print("=="*(x), "Round", round_number, "=="*(x),)
+    print("="*(x*3+7), "Round", round_number, "="*(x*3+7),)
     print()
 
     # Printing the grid with rows labeled
@@ -275,12 +275,12 @@ def print_battlefield(battlefield):
     for row in grid:
         
         if y < 10: # If statement is to adjust the allignment depending on the number of characters. Prints Y from high to low
-            print("", y, end=" ")
+            print("", y, end="    ")
         else:
-            print(y, end=" ")
+            print(y, end="    ")
 
         for cell in row:
-            print(cell, end=" ")   
+            print(cell, end="    ")   
         print("\n")
         y -= 1
         
@@ -475,8 +475,6 @@ def run_simulation():
         else:
             battlefield["CurrentRound"] += 1
             print_battlefield()
-    
-    pass
 
 
 # =============================================================================
