@@ -54,6 +54,50 @@ def create_battlefield(width, height):
     return battlefield
 
 
+# cinar
+def get_player_weapons(all_weapons):
+    """Ask the user to choose 2 weapons and return a list containing exactly two weapon dictionaries"""
+
+    # Show the player the weaponry. Constans can be changed for a better aesthetic
+    print(f"{'WEAPON':<28} {'DAMAGE':^8} {'RANGE':^9} {'HIT PROBABILITY':^8}")
+    print("=="*32)
+    for w in range(len(all_weapons)):
+        print(f"{w+1}. {all_weapons[w]['Name']:<25} {all_weapons[w]['Damage']:^8} {all_weapons[w]['Range']:^8} {all_weapons[w]['HitProbability']:^8}")
+        print("--"*32)
+
+    # Get player's weapon choices
+    player_weapon_1 = input("Choose your first weapon (1-4): ")
+    while True:
+        try:
+            if 0 < int(player_weapon_1) < 5:
+                break
+            else:
+                raise ValueError
+            
+        except ValueError:
+            player_weapon_1 = input("Enter a valid weapon choice (1-4): ")
+    
+    player_weapon_2 = input("Choose your second weapon (1-4): ")
+    while True:
+        try:
+            if int(player_weapon_1) == int(player_weapon_2):
+                raise ValueError
+            elif 0 < int(player_weapon_2) < 5:
+                break
+            else:
+                raise ValueError
+            
+        except ValueError:
+            player_weapon_2 = input("Enter a different valid weapon choice (1-4): ")
+
+
+    chosen_weapons = []
+    chosen_weapons.append(all_weapons[int(player_weapon_1) - 1])
+    chosen_weapons.append(all_weapons[int(player_weapon_2) - 1])
+    return chosen_weapons # Returns a list containing two dictionaries
+
+
+
 # almina
 def create_robot(name, team, controller, x, y, weapons):
     """Create and return a robot dictionary with the starting statistics."""
@@ -233,8 +277,58 @@ def get_hostile_robots(robot, battlefield):
 
 # cinar
 def print_battlefield(battlefield):
-    """Print the round number and the battlefield grid."""
-    pass
+    
+    battlefield_width = battlefield["Width"] # 20
+    battlefield_height = battlefield["Height"] # 20
+    all_robots = battlefield["Robots"] # [robot1, robot2, robot3]  robot = ("Name":, "Team":, "Controller":, "MaxHealth", "CurrentHealth", "MaxArmor", "CurrentArmor", "MaxShield", "CurrentShield", "Speed", "CurrentX", "CurrentY", "Weapeons")
+    round_number = battlefield["CurrentRound"] # integer
+
+    # Get active robots
+    active_robots = []
+    for robot in all_robots:
+        if not is_eliminated(robot, battlefield):
+            active_robots.append(robot)
+
+    empty_cell = "[ ]"
+    player_cell = "[P]"
+    ai_cell = "[A]"
+    
+    # Creating empty grid
+    grid = [[empty_cell for _ in range(battlefield_width)] for _ in range(battlefield_height)]
+
+    # Placing robots on the grid
+    for robot in active_robots:
+        y_coordinate = robot["CurrentY"]
+        x_coordinate = robot["CurrentX"]
+        
+        if robot["Controller"] == "Player":
+            grid[battlefield_height - 1 - y_coordinate][x_coordinate] = player_cell
+        
+        if robot["Controller"] == "AI":
+            grid[battlefield_height - 1 - y_coordinate][x_coordinate] = ai_cell
+
+    # Printing round number
+    x = battlefield_width
+    print("=="*(x), "Round", round_number, "=="*(x),)
+    print()
+
+    # Printing the grid with rows labeled
+    y = battlefield_height - 1
+    for row in grid:
+        
+        if y < 10: # If statement is to adjust the allignment depending on the number of characters. Prints Y from high to low
+            print("", y, end=" ")
+        else:
+            print(y, end=" ")
+
+        for cell in row:
+            print(cell, end=" ")   
+        print("\n")
+        y -= 1
+        
+
+
+
 
 
 # =============================================================================
@@ -413,6 +507,18 @@ def run_simulation():
                         "HitProbability": 0.55}
 
     all_weapons = [HEAVY_ROTARY_CANNON, PLASMA_CANNON, THERMAL_PROJECTOR, LONG_RANGE_LASER]
+
+    # Variable battlefield is assigned to a dictionary
+    battlefield = create_battlefield(BATTLEFIELD_WIDTH, BATTLEFIELD_HEIGHT)
+
+    player_robot_name = input("Give your robot a name: ")
+    while player_robot_name == "": # Validate the name
+        player_robot_name = input("Give your robot a name: ")
+
+    player_weapons = get_player_weapons(all_weapons)
+
+        
+    
     pass
 
 
