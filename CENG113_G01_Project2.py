@@ -371,16 +371,7 @@ def print_battlefield(battlefield):
 # almina
 def get_int_input(prompt, min_value, max_value):
     """Ask the user until a valid integer in the given range is entered."""
-    value = input(prompt)
-    while True:
-        try:
-            value = int(value)
-            if value < min_value or value > max_value:
-                print(f"Please enter an integer between {min_value} and {max_value}.")
-            else:
-                return value
-        except ValueError:
-            print("Please enter a valid integer.")
+    pass
 
 
 # eren
@@ -398,34 +389,7 @@ def select_ai_weapons(arsenal):
 # almina
 def player_turn(robot, battlefield):
     """Handle one turn of the player's robot: Move, Fire or Skip."""
-    #Get the move the player wants to do
-    move = input(f"{robot["Name"]}'s turn.\nChoose a move between three moves; Move (M)/Fire (F)/Skip (S):").strip().upper()
-    #Check if the move is valid or if they punched the keyboard like me on cold days
-    while move not in ["Move", "M", "Fire", "F", "Skip", "S"]:
-        print("Invalid move. Please choose Move (M), Fire (F), or Skip (S).")
-        move = input("Choose a move between three moves; Move (M)/Fire (F)/Skip (S):").strip().upper()
-
-    #Handle the MOVE / M response gotta go fast
-    if move == "MOVE" or move == "M":
-        #Get the coords
-        new_x = get_int_input("Enter the X coordinates to move to (0-19): ", 0, 19)
-        new_y = get_int_input("Enter the Y coordinates to move to (0-19): ", 0, 19)
-        move_robot(robot, new_x, new_y, battlefield)
-
-    #Handle the FIRE / F response gotta go pew pew
-    if move == "FIRE" or move == "F":
-        #Get weapon and coords
-        weapon_index = get_int_input(f"0 - {robot["Weapons"][0]}\n1 - {robot["Weapons"][1]}\nEnter the weapon index to fire:", 0, 1)
-        target_x = get_int_input("Enter the X coordinates to fire at (0-19): ", 0, 19)
-        target_y = get_int_input("Enter the Y coordinates to fire at (0-19): ", 0, 19)
-
-    #Handle the SKIP / S response gotta go sleep
-    if move == "SKIP" or move == "S":
-        print(f"{robot["Name"]} skipped their turn.")
-
-    #Add to the turn counter
-    battlefield["CurrentRound"] += 1
-    return None
+    pass
 
 
 # yunus
