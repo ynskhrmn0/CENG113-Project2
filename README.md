@@ -125,6 +125,5 @@ Ya da GitHub'da: Settings → Collaborators → Add people.
 
 ## Açık sorular
 
-1. **"turbo" şartı**: Ödevde "en az bir silahın adında *turbo* geçmeli" yazıyor, ama dört silahın adı önceden verilmiş ve silah istatistikleri değiştirilemiyor. Asistanlara sorulacak.
-2. **Dosya adı**: Örnekte `CENG113_G1_Project2.py` var. Biz `G01` kullandık (Project 1'deki gibi). Teyit edilecek.
-3. **Yerinde hareket**: Robotun kendi bulunduğu kareye "hareket etmesi" (mesafe 0) geçerli bir hareket sayılacak mı? Grup karar verecek.
+1. **Dosya adı**: Örnekte `CENG113_G1_Project2.py` var. Biz `G01` kullandık (Project 1'deki gibi). Teyit edilecek.
+2. **Yerinde hareket**: Robotun kendi bulunduğu kareye "hareket etmesi" (mesafe 0) geçerli bir hareket sayılacak mı? Grup karar verecek.
