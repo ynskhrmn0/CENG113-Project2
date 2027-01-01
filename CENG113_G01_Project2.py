@@ -248,11 +248,11 @@ def get_int_input(prompt, min_value, max_value):
     while True:
         try:
             value = int(value)
-            if value < min_value or value > max_value:
-                print(f"Please enter an integer between {min_value} and {max_value}.")
-            else:
-                return value
-        except ValueError or TypeError:
+            if min_value != None and max_value != None:
+                if value < min_value or value > max_value:
+                    raise ValueError
+            return value
+        except ValueError:
             print("Please enter a valid integer.")
             value = input(prompt)
 
@@ -279,7 +279,7 @@ def player_turn(robot, battlefield):
     #Get the move the player wants to do
     move = input(f"{robot['Name']}'s turn.\nChoose a move between three moves; Move (M)/Fire (F)/Skip (S):").strip().upper()
     #Check if the move is valid or if they punched the keyboard like me on cold days
-    while move not in ["Move", "M", "Fire", "F", "Skip", "S"]:
+    while move not in ["MOVE", "M", "FIRE", "F", "SKIP", "S"]:
         print("Invalid move. Please choose Move (M), Fire (F), or Skip (S).")
         move = input("Choose a move between three moves; Move (M)/Fire (F)/Skip (S):").strip().upper()
 
@@ -288,7 +288,17 @@ def player_turn(robot, battlefield):
         #Get the coords
         new_x = get_int_input("Enter the X coordinates to move to (0-19): ", None, None)
         new_y = get_int_input("Enter the Y coordinates to move to (0-19): ", None, None)
-        move_robot(robot, new_x, new_y, battlefield)
+        
+        state = move_robot(robot, new_x, new_y, battlefield)
+        while True:
+            if state == False:
+                print("Can't move there. Choose another tile.")
+                new_x = get_int_input("Enter the X coordinates to move to (0-19): ", None, None)
+                new_y = get_int_input("Enter the Y coordinates to move to (0-19): ", None, None)   
+                state = move_robot(robot, new_x, new_y, battlefield)
+            else:
+                print("Moved to the new location.")
+                break
 
     #Handle the FIRE / F response gotta go pew pew
     if move == "FIRE" or move == "F":
@@ -301,12 +311,15 @@ def player_turn(robot, battlefield):
         while True:
             if state == "HIT":
                 print("BOOM. Hit the target.")
+                break
             
             elif state == "MISS":
                 print("Ughh. Missed the target.")
+                break
             
             elif state == "EMPTY":
-                print("Those coordinates are empty.")
+                print("Those coordinates are empty... Good job.")
+                break
             
             elif state == "INVALID":
                 print("Select a valid weapon and enemy coordinate.")
