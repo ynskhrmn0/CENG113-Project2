@@ -97,6 +97,24 @@ def check_move_too_far():
     assert r["CurrentX"] == 10 and r["CurrentY"] == 10, "position must not change"
 
 
+def check_move_outside_allowed():
+    bf = sim.create_battlefield(20, 20)
+    r = make_robot(0, 10)
+    bf["Robots"].append(r)
+    assert sim.move_robot(r, -1, 10, bf) is True, "leaving the battlefield must not be forbidden"
+    assert sim.is_eliminated(r, bf) is True, "a robot outside the battlefield is eliminated"
+
+
+def check_move_occupied():
+    bf = sim.create_battlefield(20, 20)
+    a = make_robot(5, 5)
+    b = make_robot(6, 5)
+    bf["Robots"].append(a)
+    bf["Robots"].append(b)
+    assert sim.move_robot(a, 6, 5, bf) is False, "moving onto another active robot must fail"
+    assert a["CurrentX"] == 5, "position must not change"
+
+
 def check_fire_out_of_range():
     bf = sim.create_battlefield(20, 20)
     r = make_robot(0, 0)
@@ -122,6 +140,8 @@ CHECKS = [
     check_eliminated_outside,
     check_active_robots_keeps_list,
     check_move_too_far,
+    check_move_outside_allowed,
+    check_move_occupied,
     check_fire_out_of_range,
     check_fire_bad_index,
 ]

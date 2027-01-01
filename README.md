@@ -31,7 +31,7 @@ python CENG113_G01_Project2.py
 | H | `get_robot_at(x, y, battlefield)` | Eren |
 | H | `get_hostile_robots(robot, battlefield)` | Yunus |
 | H | `get_int_input(prompt, min_value, max_value)` | Almina |
-| H | `select_player_weapons(arsenal)` | Eren |
+| H | `get_player_weapons(all_weapons)` | Çınar |
 | H | `select_ai_weapons(arsenal)` | Eren |
 
 H = yardımcı fonksiyon (ödevde zorunlu değil, iş yükünü dengelemek için eklendi).
@@ -64,10 +64,10 @@ grep -n -A1 "# yunus" CENG113_G01_Project2.py
 | `move_robot` (Eren) | `calculate_distance` (Yunus), `get_robot_at` (Eren) |
 | `fire_weapon` (Almina) | `is_inside_battlefield`, `calculate_distance` (Yunus), `get_robot_at` (Eren), `take_damage` (Çınar) |
 | `check_game_status` (Eren) | `is_eliminated` (Yunus), `get_active_robots` (Eren) |
-| `select_player_weapons` (Eren) | `get_int_input` (Almina) |
-| `player_turn` (Almina) | `get_int_input`, `fire_weapon` (Almina), `move_robot` (Eren) |
+| `get_player_weapons` (Çınar) | — |
+| `player_turn` (Almina) | `get_int_input`, `fire_weapon` (Almina), `move_robot` (Eren), `calculate_distance`, `is_inside_battlefield` (Yunus) |
 | `ai_turn` (Yunus) | `get_hostile_robots`, `calculate_distance` (Yunus), `fire_weapon` (Almina), `move_robot` (Eren) |
-| `print_battlefield` (Çınar) | `is_eliminated` (Yunus) |
+| `print_battlefield` (Çınar) | `get_active_robots` (Eren) |
 | `run_simulation` (Çınar) | hepsi |
 
 Önerilen yazma sırası (bağımlılığı az olanlar önce):
@@ -75,7 +75,7 @@ grep -n -A1 "# yunus" CENG113_G01_Project2.py
 1. `calculate_distance`, `is_inside_battlefield`, `create_battlefield`, `create_robot`
 2. `is_eliminated`, `get_robot_at`, `get_active_robots`, `get_hostile_robots`
 3. `take_damage`, `move_robot`, `fire_weapon`, `check_game_status`, `print_battlefield`
-4. `get_int_input`, `select_player_weapons`, `select_ai_weapons`
+4. `get_int_input`, `get_player_weapons`, `select_ai_weapons`
 5. En son: `player_turn`, `ai_turn`, `run_simulation`
 
 ## Kontrol scripti
