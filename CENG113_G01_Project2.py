@@ -7,7 +7,7 @@
 #   Cinar   - Student ID: 340201007
 #   Almina  - Student ID: 340201032
 #   Yunus   - Student ID: 330201034
-#   Eren    - Student ID: XXXXXXXXX
+#   Eren    - Student ID: 340201037
 #
 # Description:
 #   A turn-based combat simulator played in the console. The player controls
@@ -52,6 +52,50 @@ def create_battlefield(width, height):
     
     battlefield = {"Width": width, "Height": height, "Robots": [], "CurrentRound": 1}
     return battlefield
+
+
+# cinar
+def get_player_weapons(all_weapons):
+    """Ask the user to choose 2 weapons and return a list containing exactly two weapon dictionaries"""
+
+    # Show the player the weaponry. Constans can be changed for a better aesthetic
+    print(f"{'WEAPON':<28} {'DAMAGE':^8} {'RANGE':^9} {'HIT PROBABILITY':^8}")
+    print("=="*32)
+    for w in range(len(all_weapons)):
+        print(f"{w+1}. {all_weapons[w]['Name']:<25} {all_weapons[w]['Damage']:^8} {all_weapons[w]['Range']:^8} {all_weapons[w]['HitProbability']:^8}")
+        print("--"*32)
+
+    # Get player's weapon choices
+    player_weapon_1 = input("Choose your first weapon (1-4): ")
+    while True:
+        try:
+            if 0 < int(player_weapon_1) < 5:
+                break
+            else:
+                raise ValueError
+            
+        except ValueError:
+            player_weapon_1 = input("Enter a valid weapon choice (1-4): ")
+    
+    player_weapon_2 = input("Choose your second weapon (1-4): ")
+    while True:
+        try:
+            if int(player_weapon_1) == int(player_weapon_2):
+                raise ValueError
+            elif 0 < int(player_weapon_2) < 5:
+                break
+            else:
+                raise ValueError
+            
+        except ValueError:
+            player_weapon_2 = input("Enter a different valid weapon choice (1-4): ")
+
+
+    chosen_weapons = []
+    chosen_weapons.append(all_weapons[int(player_weapon_1) - 1])
+    chosen_weapons.append(all_weapons[int(player_weapon_2) - 1])
+    return chosen_weapons # Returns a list containing two dictionaries
+
 
 
 # almina
@@ -107,7 +151,17 @@ def is_inside_battlefield(x, y, battlefield):
 # eren
 def get_robot_at(x, y, battlefield):
     """Return the active robot at (x, y), or None if the tile is empty."""
-    pass
+    # Check every robot; eliminated robots no longer occupy their tile
+    for robot in battlefield["Robots"]:
+        if is_eliminated(robot, battlefield):
+            continue
+
+        # First active robot standing on this coordinate is the answer
+        if robot["CurrentX"] == x and robot["CurrentY"] == y:
+            return robot
+
+    # No active robot on this tile
+    return None
 
 
 # =============================================================================
@@ -117,7 +171,24 @@ def get_robot_at(x, y, battlefield):
 # eren
 def move_robot(robot, new_x, new_y, battlefield):
     """Try to move the robot; return True on success, otherwise False."""
-    pass
+    # The destination must lie inside the battlefield
+    if not is_inside_battlefield(new_x, new_y, battlefield):
+        return False
+
+    # The robot cannot travel farther than its Speed in a single turn
+    distance = calculate_distance(robot["CurrentX"], robot["CurrentY"], new_x, new_y)
+    if distance > robot["Speed"]:
+        return False
+
+    # The destination tile must be empty (distance 0, staying in place, is allowed)
+    other_robot = get_robot_at(new_x, new_y, battlefield)
+    if other_robot is not None and other_robot is not robot:
+        return False
+
+    # All checks passed: update the robot's position and report success
+    robot["CurrentX"] = new_x
+    robot["CurrentY"] = new_y
+    return True
 
 
 # =============================================================================
@@ -211,7 +282,13 @@ def is_eliminated(robot, battlefield):
 # eren
 def get_active_robots(battlefield):
     """Return a new list of the robots that are not eliminated."""
-    pass
+    # Build a fresh list so the battlefield's own Robots list stays untouched
+    active_robots = []
+    for robot in battlefield["Robots"]:
+        if not is_eliminated(robot, battlefield):
+            active_robots.append(robot)
+
+    return active_robots
 
 
 # yunus
@@ -233,8 +310,55 @@ def get_hostile_robots(robot, battlefield):
 
 # cinar
 def print_battlefield(battlefield):
-    """Print the round number and the battlefield grid."""
-    pass
+    
+    battlefield_width = battlefield["Width"] # 20
+    battlefield_height = battlefield["Height"] # 20
+    all_robots = battlefield["Robots"] # [robot1, robot2, robot3]  robot = ("Name":, "Team":, "Controller":, "MaxHealth", "CurrentHealth", "MaxArmor", "CurrentArmor", "MaxShield", "CurrentShield", "Speed", "CurrentX", "CurrentY", "Weapeons")
+    round_number = battlefield["CurrentRound"] # integer
+
+    # Get active robots
+    active_robots = get_active_robots(battlefield)
+
+    empty_cell = "[ ]"
+    player_cell = "[P]"
+    ai_cell = "[A]"
+    
+    # Creating empty grid
+    grid = [[empty_cell for _ in range(battlefield_width)] for _ in range(battlefield_height)]
+
+    # Placing robots on the grid
+    for robot in active_robots:
+        y_coordinate = robot["CurrentY"]
+        x_coordinate = robot["CurrentX"]
+        
+        if robot["Controller"] == "Player":
+            grid[battlefield_height - 1 - y_coordinate][x_coordinate] = player_cell
+        
+        if robot["Controller"] == "AI":
+            grid[battlefield_height - 1 - y_coordinate][x_coordinate] = ai_cell
+
+    # Printing round number
+    x = battlefield_width
+    print("="*(x*3+7), "Round", round_number, "="*(x*3+7),)
+    print()
+
+    # Printing the grid with rows labeled
+    y = battlefield_height - 1
+    for row in grid:
+        
+        if y < 10: # If statement is to adjust the allignment depending on the number of characters. Prints Y from high to low
+            print("", y, end="    ")
+        else:
+            print(y, end="    ")
+
+        for cell in row:
+            print(cell, end="    ")   
+        print("\n")
+        y -= 1
+        
+
+
+
 
 
 # =============================================================================
@@ -258,15 +382,11 @@ def get_int_input(prompt, min_value, max_value):
 
 
 # eren
-def select_player_weapons(arsenal):
-    """Let the player choose two different weapons from the arsenal."""
-    pass
-
-
-# eren
 def select_ai_weapons(arsenal):
     """Randomly choose two different weapons for an AI robot."""
-    pass
+    # random.sample picks two different items, so the AI never gets the same
+    # weapon twice
+    return random.sample(arsenal, 2)
 
 
 # =============================================================================
@@ -413,7 +533,26 @@ def ai_turn(robot, battlefield):
 # eren
 def check_game_status(battlefield, player_robot):
     """Return PLAYER_VICTORY, PLAYER_DEFEAT, DRAW, or None if the battle goes on."""
-    pass
+    # The player's robot being destroyed ends the battle immediately in defeat
+    if is_eliminated(player_robot, battlefield):
+        return "PLAYER_DEFEAT"
+
+    # If no active robot of another team is left, the player has won
+    enemy_alive = False
+    for robot in get_active_robots(battlefield):
+        if robot["Team"] != player_robot["Team"]:
+            enemy_alive = True
+            break
+
+    if not enemy_alive:
+        return "PLAYER_VICTORY"
+
+    # Reaching the round limit without a winner is a draw
+    if battlefield["CurrentRound"] > MAX_ROUNDS:
+        return "DRAW"
+
+    # Both sides are still alive and the round limit is not reached yet
+    return None
 
 
 # cinar
@@ -441,7 +580,64 @@ def run_simulation():
                         "HitProbability": 0.55}
 
     all_weapons = [HEAVY_ROTARY_CANNON, PLASMA_CANNON, THERMAL_PROJECTOR, LONG_RANGE_LASER]
-    pass
+
+    # Variable battlefield is assigned to a dictionary
+    battlefield = create_battlefield(BATTLEFIELD_WIDTH, BATTLEFIELD_HEIGHT)
+
+    player_robot_name = input("Give your robot a name: ")
+    while player_robot_name == "": # Validate the name
+        player_robot_name = input("Name cannot be empty. Give your robot a name: ")
+
+    # List containing 2 dictionaries
+    player_weapons = get_player_weapons(all_weapons)
+
+    # Create then append 1 player and 2 AI robots to the robots list inside the battlefield dictionary
+    player_robot = create_robot(player_robot_name, 1, "Player", 2, 10, player_weapons)
+    ai_robot_1 = create_robot("Enemy 1", 2, "AI", 17, 4, select_ai_weapons(all_weapons))
+    ai_robot_2 = create_robot("Enemy 2", 2, "AI", 17, 15, select_ai_weapons(all_weapons))
+    battlefield["Robots"].append(player_robot)
+    battlefield["Robots"].append(ai_robot_1)
+    battlefield["Robots"].append(ai_robot_2)
+
+    print_battlefield(battlefield)
+    
+    # Start the gameplay loop
+    while True:
+        # Give each active robot exactly one turn per round, in the order in which it appears in the Robots list
+        for robot in battlefield["Robots"]:
+            if is_eliminated(robot, battlefield):
+                continue
+            else: # If the robot is not eliminated
+                if robot["Controller"] == "Player":
+                    player_turn(robot, battlefield)
+                elif robot["Controller"] == "AI":
+                    ai_turn(robot, battlefield)
+        
+            state = check_game_status(battlefield, player_robot)
+            if state is not None:
+                break
+            
+        if state == "PLAYER_DEFEAT":
+            print("You lost :(")
+            break
+            
+        elif state == "PLAYER_VICTORY":
+            print("You won :)")
+            break
+            
+        elif state == "DRAW":
+            print("Draw :/")
+            break
+            
+        # The round is over: show the battlefield, then move on to the next round
+        print_battlefield(battlefield)
+        battlefield["CurrentRound"] += 1
+
+        # Check the round limit before the next round starts, so the game never goes past MAX_ROUNDS
+        state = check_game_status(battlefield, player_robot)
+        if state == "DRAW":
+            print("Draw :/")
+            break
 
 
 # =============================================================================
