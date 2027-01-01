@@ -453,12 +453,6 @@ def run_simulation():
     # Start the gameplay loop
     while True:
         # Give each active robot exactly one turn per round, in the order in which it appears in the Robots list
-        state = check_game_status(battlefield, player_robot)
-        if state == "DRAW":
-            print("Draw :/")
-            break
-
-
         for robot in battlefield["Robots"]:
             if is_eliminated(robot, battlefield):
                 continue
@@ -469,17 +463,20 @@ def run_simulation():
                     ai_turn(robot, battlefield)
         
             state = check_game_status(battlefield, player_robot)
-            if state == "PLAYER_DEFEAT":
-                print("You lost :(")
+            if state is not None:
                 break
             
-            elif state == "PLAYER_VICTORY":
-                print("You won :)")
-                break
+        if state == "PLAYER_DEFEAT":
+            print("You lost :(")
+            break
             
-            elif state == "DRAW":
-                print("Draw :/")
-                break
+        elif state == "PLAYER_VICTORY":
+            print("You won :)")
+            break
+            
+        elif state == "DRAW":
+            print("Draw :/")
+            break
             
         battlefield["CurrentRound"] += 1
         print_battlefield(battlefield)
