@@ -565,8 +565,15 @@ def run_simulation():
             print("Draw :/")
             break
             
-        battlefield["CurrentRound"] += 1
+        # The round is over: show the battlefield, then move on to the next round
         print_battlefield(battlefield)
+        battlefield["CurrentRound"] += 1
+
+        # Check the round limit before the next round starts, so the game never goes past MAX_ROUNDS
+        state = check_game_status(battlefield, player_robot)
+        if state == "DRAW":
+            print("Draw :/")
+            break
 
 
 # =============================================================================
