@@ -49,7 +49,7 @@ AI_TEAM = 2                 # Team identifier of the AI robots
 # cinar
 def create_battlefield(width, height):
     """Create and return an empty battlefield dictionary."""
-    
+
     battlefield = {"Width": width, "Height": height, "Robots": [], "CurrentRound": 1}
     return battlefield
 
@@ -73,10 +73,10 @@ def get_player_weapons(all_weapons):
                 break
             else:
                 raise ValueError
-            
+
         except ValueError:
             player_weapon_1 = input("Enter a valid weapon choice (1-4): ")
-    
+
     player_weapon_2 = input("Choose your second weapon (1-4): ")
     while True:
         try:
@@ -86,7 +86,7 @@ def get_player_weapons(all_weapons):
                 break
             else:
                 raise ValueError
-            
+
         except ValueError:
             player_weapon_2 = input("Enter a different valid weapon choice (1-4): ")
 
@@ -106,11 +106,11 @@ def create_robot(name, team, controller, x, y, weapons):
              "Team": team,
              "Controller": controller,
              "MaxHealth": INITIAL_HEALTH,
-             "CurrentHealth": 1000,
+             "CurrentHealth": INITIAL_HEALTH,
              "MaxArmor": INITIAL_ARMOR,
-             "CurrentArmor": 500,
+             "CurrentArmor": INITIAL_ARMOR,
              "MaxShield": INITIAL_SHIELD,
-             "CurrentShield": 300,
+             "CurrentShield": INITIAL_SHIELD,
              "Speed": INITIAL_SPEED,
              "CurrentX": x,
              "CurrentY": y,
@@ -171,9 +171,8 @@ def get_robot_at(x, y, battlefield):
 # eren
 def move_robot(robot, new_x, new_y, battlefield):
     """Try to move the robot; return True on success, otherwise False."""
-    # The destination must lie inside the battlefield
-    if not is_inside_battlefield(new_x, new_y, battlefield):
-        return False
+    # Leaving the battlefield is allowed on purpose: the robot is then
+    # eliminated by is_eliminated(), so there is no inside-the-field check here
 
     # The robot cannot travel farther than its Speed in a single turn
     distance = calculate_distance(robot["CurrentX"], robot["CurrentY"], new_x, new_y)
@@ -198,22 +197,22 @@ def move_robot(robot, new_x, new_y, battlefield):
 # cinar
 def take_damage(robot, damage):
     """Apply damage to the robot through shield, armor and hull."""
-    
+
     # Applying damage to shield
     if robot["CurrentShield"] > damage:
         robot["CurrentShield"] -= damage
-        
+
     elif robot["CurrentShield"] == damage:
         robot["CurrentShield"] = 0
-        
+
     else: # shield < damage
         remaining_damage = damage - robot["CurrentShield"]
         robot["CurrentShield"] = 0
-    
+
         max_armor = robot["MaxArmor"]
         current_armor = robot["CurrentArmor"]
         current_health = robot["CurrentHealth"]
-        
+
         # Degrading Armor
         mitigation = 0.75 * current_armor / max_armor
         new_armor = current_armor - (remaining_damage / 2)
@@ -225,7 +224,7 @@ def take_damage(robot, damage):
         new_health = current_health - mitigated_damage
         if new_health < 0:
             new_health = 0
-    
+
         robot["CurrentArmor"] = new_armor
         robot["CurrentHealth"] = new_health
 
@@ -238,7 +237,7 @@ def fire_weapon(attacker, target_x, target_y, weapon_index, battlefield):
     #Checks if the weapon index is 0 or 1 cuz those r the only valid things and that the game isn't delulu with haha funny number joke
     if weapon_index < 0 or weapon_index >= len(weapons):
         return "INVALID"
-    
+
     #Verify target coordinatessmefs i cant write kordinat
     if not is_inside_battlefield(target_x, target_y, battlefield):
         return "INVALID"
@@ -247,11 +246,11 @@ def fire_weapon(attacker, target_x, target_y, weapon_index, battlefield):
     #Check if the robot can shoot target or wahtevre
     if not calculate_distance(attacker["CurrentX"], attacker["CurrentY"], target_x, target_y) <= weapon["Range"]:
         return "INVALID"
-    
+
     #Check if the attack hits LETS GO GALMBILINGGG
     if random.random() >= weapon["HitProbability"]:
         return "MISS"
-    
+
     #Identify if active robots r there and if there are then shoot em
     target_robot = get_robot_at(target_x, target_y, battlefield)
     if target_robot is None:
@@ -310,7 +309,8 @@ def get_hostile_robots(robot, battlefield):
 
 # cinar
 def print_battlefield(battlefield):
-    
+    """Print the round number and the grid, from the top row (Y = 19) down to Y = 0."""
+
     battlefield_width = battlefield["Width"] # 20
     battlefield_height = battlefield["Height"] # 20
     all_robots = battlefield["Robots"] # [robot1, robot2, robot3]  robot = ("Name":, "Team":, "Controller":, "MaxHealth", "CurrentHealth", "MaxArmor", "CurrentArmor", "MaxShield", "CurrentShield", "Speed", "CurrentX", "CurrentY", "Weapeons")
@@ -322,7 +322,7 @@ def print_battlefield(battlefield):
     empty_cell = "[ ]"
     player_cell = "[P]"
     ai_cell = "[A]"
-    
+
     # Creating empty grid
     grid = [[empty_cell for _ in range(battlefield_width)] for _ in range(battlefield_height)]
 
@@ -330,10 +330,10 @@ def print_battlefield(battlefield):
     for robot in active_robots:
         y_coordinate = robot["CurrentY"]
         x_coordinate = robot["CurrentX"]
-        
+
         if robot["Controller"] == "Player":
             grid[battlefield_height - 1 - y_coordinate][x_coordinate] = player_cell
-        
+
         if robot["Controller"] == "AI":
             grid[battlefield_height - 1 - y_coordinate][x_coordinate] = ai_cell
 
@@ -345,20 +345,23 @@ def print_battlefield(battlefield):
     # Printing the grid with rows labeled
     y = battlefield_height - 1
     for row in grid:
-        
+
         if y < 10: # If statement is to adjust the allignment depending on the number of characters. Prints Y from high to low
             print("", y, end="    ")
         else:
             print(y, end="    ")
 
         for cell in row:
-            print(cell, end="    ")   
+            print(cell, end="    ")
         print("\n")
         y -= 1
-        
 
-
-
+    # Printing the X coordinates under the grid, each one centred below its column
+    x_labels = "      "
+    for x_coordinate in range(battlefield_width):
+        x_labels = x_labels + f"{x_coordinate:^3}" + "    "
+    print(x_labels)
+    print()
 
 
 # =============================================================================
@@ -372,12 +375,17 @@ def get_int_input(prompt, min_value, max_value):
     while True:
         try:
             value = int(value)
-            if min_value != None and max_value != None:
-                if value < min_value or value > max_value:
-                    raise ValueError
+            # A limit of None means there is no limit on that side
+            if min_value != None and value < min_value:
+                raise ValueError
+            if max_value != None and value > max_value:
+                raise ValueError
             return value
         except ValueError:
-            print("Please enter a valid integer.")
+            if min_value != None and max_value != None:
+                print(f"Please enter an integer between {min_value} and {max_value}.")
+            else:
+                print("Please enter a valid integer.")
             value = input(prompt)
 
 
@@ -396,57 +404,80 @@ def select_ai_weapons(arsenal):
 # almina
 def player_turn(robot, battlefield):
     """Handle one turn of the player's robot: Move, Fire or Skip."""
+    #Show where the robot is and how strong it is, so the player can plan the turn
+    print(f"{robot['Name']}'s turn. Position: ({robot['CurrentX']}, {robot['CurrentY']}) | "
+          f"Health: {robot['CurrentHealth']:.0f}  Armor: {robot['CurrentArmor']:.0f}  Shield: {robot['CurrentShield']:.0f}")
+
+    #Weapon menu: the player picks 1 or 2, which means index 0 or 1 in the Weapons list
+    first_weapon = robot["Weapons"][0]
+    second_weapon = robot["Weapons"][1]
+    weapon_menu = (f"1 - {first_weapon['Name']} (Damage {first_weapon['Damage']}, Range {first_weapon['Range']})\n"
+                   f"2 - {second_weapon['Name']} (Damage {second_weapon['Damage']}, Range {second_weapon['Range']})\n"
+                   "Choose a weapon (1-2): ")
+
     #Get the move the player wants to do
-    move = input(f"{robot['Name']}'s turn.\nChoose a move between three moves; Move (M)/Fire (F)/Skip (S):").strip().upper()
+    move = input("Choose a move between three moves; Move (M)/Fire (F)/Skip (S): ").strip().upper()
     #Check if the move is valid or if they punched the keyboard like me on cold days
     while move not in ["MOVE", "M", "FIRE", "F", "SKIP", "S"]:
         print("Invalid move. Please choose Move (M), Fire (F), or Skip (S).")
-        move = input("Choose a move between three moves; Move (M)/Fire (F)/Skip (S):").strip().upper()
+        move = input("Choose a move between three moves; Move (M)/Fire (F)/Skip (S): ").strip().upper()
 
     #Handle the MOVE / M response gotta go fast
     if move == "MOVE" or move == "M":
-        #Get the coords
-        new_x = get_int_input("Enter the X coordinates to move to (0-19): ", None, None)
-        new_y = get_int_input("Enter the Y coordinates to move to (0-19): ", None, None)
-        
-        state = move_robot(robot, new_x, new_y, battlefield)
+        #Ask again until the move is valid, an invalid move does not use up the turn
         while True:
-            if state == False:
-                print("Can't move there. Choose another tile.")
-                new_x = get_int_input("Enter the X coordinates to move to (0-19): ", None, None)
-                new_y = get_int_input("Enter the Y coordinates to move to (0-19): ", None, None)   
-                state = move_robot(robot, new_x, new_y, battlefield)
-            else:
-                print("Moved to the new location.")
+            #Get the coords (no limits: leaving the battlefield is allowed)
+            new_x = get_int_input("Enter the X coordinate to move to: ", None, None)
+            new_y = get_int_input("Enter the Y coordinate to move to: ", None, None)
+
+            #The robot cannot go farther than its speed
+            distance = calculate_distance(robot["CurrentX"], robot["CurrentY"], new_x, new_y)
+            if distance > robot["Speed"]:
+                print(f"Can't move there: the distance is {distance:.2f} but your speed is {robot['Speed']}. Choose another tile.")
+                continue
+
+            #Warn the player before the robot leaves the battlefield, because that eliminates it
+            if not is_inside_battlefield(new_x, new_y, battlefield):
+                answer = input("That tile is outside the battlefield and your robot will be eliminated. Are you sure? (Y/N): ").strip().upper()
+                if answer != "Y":
+                    continue
+
+            #move_robot only fails now if another robot stands on the tile
+            if move_robot(robot, new_x, new_y, battlefield):
+                print(f"{robot['Name']} moved to ({new_x}, {new_y}).")
                 break
+            print("Can't move there: that tile is occupied by another robot. Choose another tile.")
 
     #Handle the FIRE / F response gotta go pew pew
     if move == "FIRE" or move == "F":
-        #Get weapon and coords
-        weapon_index = get_int_input(f"0 - {robot['Weapons'][0]}\n1 - {robot['Weapons'][1]}\nEnter the weapon index to fire:", 0, 1)
-        target_x = get_int_input("Enter the X coordinates to fire at (0-19): ", 0, 19)
-        target_y = get_int_input("Enter the Y coordinates to fire at (0-19): ", 0, 19)
-        
-        state = fire_weapon(robot, target_x, target_y, weapon_index, battlefield)
+        #Ask again until the shot is valid, an invalid shot does not use up the turn
         while True:
+            #Get weapon and coords
+            weapon_index = get_int_input(weapon_menu, 1, 2) - 1
+            target_x = get_int_input("Enter the X coordinate to fire at: ", None, None)
+            target_y = get_int_input("Enter the Y coordinate to fire at: ", None, None)
+
+            state = fire_weapon(robot, target_x, target_y, weapon_index, battlefield)
+
             if state == "HIT":
-                print("BOOM. Hit the target.")
+                print(f"BOOM. Hit the target at ({target_x}, {target_y}).")
                 break
-            
+
             elif state == "MISS":
                 print("Ughh. Missed the target.")
                 break
-            
+
             elif state == "EMPTY":
                 print("Those coordinates are empty... Good job.")
                 break
-            
-            elif state == "INVALID":
-                print("Select a valid weapon and enemy coordinate.")
-                weapon_index = get_int_input(f"0 - {robot['Weapons'][0]}\n1 - {robot['Weapons'][1]}\nEnter the weapon index to fire:", 0, 1)
-                target_x = get_int_input("Enter the X coordinates to fire at (0-19): ", 0, 19)
-                target_y = get_int_input("Enter the Y coordinates to fire at (0-19): ", 0, 19)
-                state = fire_weapon(robot, target_x, target_y, weapon_index, battlefield)                
+
+            #INVALID: explain why, then ask again
+            elif not is_inside_battlefield(target_x, target_y, battlefield):
+                print("Invalid shot: that coordinate is outside the battlefield.")
+            else:
+                weapon = robot["Weapons"][weapon_index]
+                distance = calculate_distance(robot["CurrentX"], robot["CurrentY"], target_x, target_y)
+                print(f"Invalid shot: the target is {distance:.2f} away but {weapon['Name']} has a range of {weapon['Range']}.")
 
     #Handle the SKIP / S response gotta go sleep
     if move == "SKIP" or move == "S":
@@ -592,15 +623,15 @@ def run_simulation():
     player_weapons = get_player_weapons(all_weapons)
 
     # Create then append 1 player and 2 AI robots to the robots list inside the battlefield dictionary
-    player_robot = create_robot(player_robot_name, 1, "Player", 2, 10, player_weapons)
-    ai_robot_1 = create_robot("Enemy 1", 2, "AI", 17, 4, select_ai_weapons(all_weapons))
-    ai_robot_2 = create_robot("Enemy 2", 2, "AI", 17, 15, select_ai_weapons(all_weapons))
+    player_robot = create_robot(player_robot_name, PLAYER_TEAM, "Player", 2, 10, player_weapons)
+    ai_robot_1 = create_robot("Enemy 1", AI_TEAM, "AI", 17, 4, select_ai_weapons(all_weapons))
+    ai_robot_2 = create_robot("Enemy 2", AI_TEAM, "AI", 17, 15, select_ai_weapons(all_weapons))
     battlefield["Robots"].append(player_robot)
     battlefield["Robots"].append(ai_robot_1)
     battlefield["Robots"].append(ai_robot_2)
 
     print_battlefield(battlefield)
-    
+
     # Start the gameplay loop
     while True:
         # Give each active robot exactly one turn per round, in the order in which it appears in the Robots list
@@ -612,23 +643,23 @@ def run_simulation():
                     player_turn(robot, battlefield)
                 elif robot["Controller"] == "AI":
                     ai_turn(robot, battlefield)
-        
+
             state = check_game_status(battlefield, player_robot)
             if state is not None:
                 break
-            
+
         if state == "PLAYER_DEFEAT":
             print("You lost :(")
             break
-            
+
         elif state == "PLAYER_VICTORY":
             print("You won :)")
             break
-            
+
         elif state == "DRAW":
             print("Draw :/")
             break
-            
+
         # The round is over: show the battlefield, then move on to the next round
         print_battlefield(battlefield)
         battlefield["CurrentRound"] += 1
