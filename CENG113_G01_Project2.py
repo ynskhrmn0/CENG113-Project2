@@ -465,7 +465,10 @@ def run_simulation():
             state = check_game_status(battlefield, player_robot)
             if state is not None:
                 break
-            
+        
+        print_battlefield(battlefield)    
+        battlefield["CurrentRound"] += 1
+
         if state == "PLAYER_DEFEAT":
             print("You lost :(")
             break
@@ -478,8 +481,8 @@ def run_simulation():
             print("Draw :/")
             break
             
-        battlefield["CurrentRound"] += 1
-        print_battlefield(battlefield)
+        
+        
 
 
 # =============================================================================
