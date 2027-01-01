@@ -252,8 +252,9 @@ def get_int_input(prompt, min_value, max_value):
                 print(f"Please enter an integer between {min_value} and {max_value}.")
             else:
                 return value
-        except ValueError:
+        except ValueError or TypeError:
             print("Please enter a valid integer.")
+            value = input(prompt)
 
 
 # eren
@@ -276,7 +277,7 @@ def select_ai_weapons(arsenal):
 def player_turn(robot, battlefield):
     """Handle one turn of the player's robot: Move, Fire or Skip."""
     #Get the move the player wants to do
-    move = input(f"{robot["Name"]}'s turn.\nChoose a move between three moves; Move (M)/Fire (F)/Skip (S):").strip().upper()
+    move = input(f"{robot['Name']}'s turn.\nChoose a move between three moves; Move (M)/Fire (F)/Skip (S):").strip().upper()
     #Check if the move is valid or if they punched the keyboard like me on cold days
     while move not in ["Move", "M", "Fire", "F", "Skip", "S"]:
         print("Invalid move. Please choose Move (M), Fire (F), or Skip (S).")
@@ -285,24 +286,38 @@ def player_turn(robot, battlefield):
     #Handle the MOVE / M response gotta go fast
     if move == "MOVE" or move == "M":
         #Get the coords
-        new_x = get_int_input("Enter the X coordinates to move to (0-19): ", 0, 19)
-        new_y = get_int_input("Enter the Y coordinates to move to (0-19): ", 0, 19)
+        new_x = get_int_input("Enter the X coordinates to move to (0-19): ", None, None)
+        new_y = get_int_input("Enter the Y coordinates to move to (0-19): ", None, None)
         move_robot(robot, new_x, new_y, battlefield)
 
     #Handle the FIRE / F response gotta go pew pew
     if move == "FIRE" or move == "F":
         #Get weapon and coords
-        weapon_index = get_int_input(f"0 - {robot["Weapons"][0]}\n1 - {robot["Weapons"][1]}\nEnter the weapon index to fire:", 0, 1)
+        weapon_index = get_int_input(f"0 - {robot['Weapons'][0]}\n1 - {robot['Weapons'][1]}\nEnter the weapon index to fire:", 0, 1)
         target_x = get_int_input("Enter the X coordinates to fire at (0-19): ", 0, 19)
         target_y = get_int_input("Enter the Y coordinates to fire at (0-19): ", 0, 19)
+        
+        state = fire_weapon(robot, target_x, target_y, weapon_index, battlefield)
+        while True:
+            if state == "HIT":
+                print("BOOM. Hit the target.")
+            
+            elif state == "MISS":
+                print("Ughh. Missed the target.")
+            
+            elif state == "EMPTY":
+                print("Those coordinates are empty.")
+            
+            elif state == "INVALID":
+                print("Select a valid weapon and enemy coordinate.")
+                weapon_index = get_int_input(f"0 - {robot['Weapons'][0]}\n1 - {robot['Weapons'][1]}\nEnter the weapon index to fire:", 0, 1)
+                target_x = get_int_input("Enter the X coordinates to fire at (0-19): ", 0, 19)
+                target_y = get_int_input("Enter the Y coordinates to fire at (0-19): ", 0, 19)
+                state = fire_weapon(robot, target_x, target_y, weapon_index, battlefield)                
 
     #Handle the SKIP / S response gotta go sleep
     if move == "SKIP" or move == "S":
-        print(f"{robot["Name"]} skipped their turn.")
-
-    #Add to the turn counter
-    battlefield["CurrentRound"] += 1
-    return None
+        print(f"{robot['Name']} skipped their turn.")
 
 
 # yunus
