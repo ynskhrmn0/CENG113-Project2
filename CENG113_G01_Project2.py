@@ -317,10 +317,7 @@ def print_battlefield(battlefield):
     round_number = battlefield["CurrentRound"] # integer
 
     # Get active robots
-    active_robots = []
-    for robot in all_robots:
-        if not is_eliminated(robot, battlefield):
-            active_robots.append(robot)
+    active_robots = get_active_robots(battlefield)
 
     empty_cell = "[ ]"
     player_cell = "[P]"
@@ -342,7 +339,7 @@ def print_battlefield(battlefield):
 
     # Printing round number
     x = battlefield_width
-    print("=="*(x), "Round", round_number, "=="*(x),)
+    print("="*(x*3+7), "Round", round_number, "="*(x*3+7),)
     print()
 
     # Printing the grid with rows labeled
@@ -350,12 +347,12 @@ def print_battlefield(battlefield):
     for row in grid:
         
         if y < 10: # If statement is to adjust the allignment depending on the number of characters. Prints Y from high to low
-            print("", y, end=" ")
+            print("", y, end="    ")
         else:
-            print(y, end=" ")
+            print(y, end="    ")
 
         for cell in row:
-            print(cell, end=" ")   
+            print(cell, end="    ")   
         print("\n")
         y -= 1
         
@@ -525,13 +522,51 @@ def run_simulation():
 
     player_robot_name = input("Give your robot a name: ")
     while player_robot_name == "": # Validate the name
-        player_robot_name = input("Give your robot a name: ")
+        player_robot_name = input("Name cannot be empty. Give your robot a name: ")
 
+    # List containing 2 dictionaries
     player_weapons = get_player_weapons(all_weapons)
 
-        
+    # Create then append 1 player and 2 AI robots to the robots list inside the battlefield dictionary
+    player_robot = create_robot(player_robot_name, 1, "Player", 2, 10, player_weapons)
+    ai_robot_1 = create_robot("Enemy 1", 2, "AI", 17, 4, select_ai_weapons(all_weapons))
+    ai_robot_2 = create_robot("Enemy 2", 2, "AI", 17, 15, select_ai_weapons(all_weapons))
+    battlefield["Robots"].append(player_robot)
+    battlefield["Robots"].append(ai_robot_1)
+    battlefield["Robots"].append(ai_robot_2)
+
+    print_battlefield(battlefield)
     
-    pass
+    # Start the gameplay loop
+    while True:
+        # Give each active robot exactly one turn per round, in the order in which it appears in the Robots list
+        for robot in battlefield["Robots"]:
+            if is_eliminated(robot, battlefield):
+                continue
+            else: # If the robot is not eliminated
+                if robot["Controller"] == "Player":
+                    player_turn(robot, battlefield)
+                elif robot["Controller"] == "AI":
+                    ai_turn(robot, battlefield)
+        
+            state = check_game_status(battlefield, player_robot)
+            if state is not None:
+                break
+            
+        if state == "PLAYER_DEFEAT":
+            print("You lost :(")
+            break
+            
+        elif state == "PLAYER_VICTORY":
+            print("You won :)")
+            break
+            
+        elif state == "DRAW":
+            print("Draw :/")
+            break
+            
+        battlefield["CurrentRound"] += 1
+        print_battlefield(battlefield)
 
 
 # =============================================================================
