@@ -448,33 +448,41 @@ def run_simulation():
     battlefield["Robots"].append(ai_robot_1)
     battlefield["Robots"].append(ai_robot_2)
 
-    print_battlefield()
+    print_battlefield(battlefield)
     
     # Start the gameplay loop
     while True:
         # Give each active robot exactly one turn per round, in the order in which it appears in the Robots list
-        for robot in battlefield["Robots"]:
-            if robot["Controller"] == "Player":
-                player_turn(robot, battlefield)
-            elif robot["Controller"] == "AI":
-                ai_turn(robot, battlefield)
-        
         state = check_game_status(battlefield, player_robot)
-        if state == "PLAYER_DEFEAT":
-            print("You lost :(")
-            break
-        
-        elif state == "PLAYER_VICTORY":
-            print("You won :)")
-            break
-        
-        elif state == "DRAW":
+        if state == "DRAW":
             print("Draw :/")
             break
+
+
+        for robot in battlefield["Robots"]:
+            if is_eliminated(robot, battlefield):
+                continue
+            else: # If the robot is not eliminated
+                if robot["Controller"] == "Player":
+                    player_turn(robot, battlefield)
+                elif robot["Controller"] == "AI":
+                    ai_turn(robot, battlefield)
         
-        else:
-            battlefield["CurrentRound"] += 1
-            print_battlefield()
+            state = check_game_status(battlefield, player_robot)
+            if state == "PLAYER_DEFEAT":
+                print("You lost :(")
+                break
+            
+            elif state == "PLAYER_VICTORY":
+                print("You won :)")
+                break
+            
+            elif state == "DRAW":
+                print("Draw :/")
+                break
+            
+        battlefield["CurrentRound"] += 1
+        print_battlefield(battlefield)
 
 
 # =============================================================================
